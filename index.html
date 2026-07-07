@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Peso de Monedas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.card {
+    width: 420px;
+    max-width: 90vw;
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 22px;
+    padding: 40px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.35);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+}
+
+.subtitle {
+    text-align: center;
+    color: #cbd5e1;
+    margin-bottom: 35px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+    font-size: .95rem;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.1rem;
+    border-radius: 14px;
+    border: none;
+    outline: none;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,.12);
+    color: white;
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    background: linear-gradient(135deg,#3b82f6,#2563eb);
+    color: white;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(37,99,235,.4);
+}
+
+.result {
+    margin-top: 30px;
+    background: rgba(255,255,255,.06);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+}
+
+.money {
+    font-size: .95rem;
+    color: #94a3b8;
+}
+
+.weight {
+    margin-top: 15px;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.coins {
+    margin-top: 10px;
+    color: #cbd5e1;
+    font-size: 1.05rem;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🪙 Peso de Monedas</h1>
+    <p class="subtitle">Cada moneda de $10 pesa <strong>3.5 g</strong>.</p>
+
+    <label>Monto ($)</label>
+    <input
+        id="amount"
+        type="number"
+        min="0"
+        placeholder="Ej: 1000"
+        oninput="calculate()"
+    >
+
+    <button onclick="calculate()">
+        Calcular
+    </button>
+
+    <div class="result">
+        <div class="money">Resultado</div>
+
+        <div class="weight" id="grams">
+            0 g
+        </div>
+
+        <div class="coins" id="coins">
+            0 monedas
+        </div>
+    </div>
+</div>
+
+<script>
+function formatGrams(g){
+    return Number.isInteger(g) ? g.toString() : g.toFixed(1);
+}
+
+function calculate(){
+    const amount = parseInt(document.getElementById("amount").value) || 0;
+
+    const coins = Math.floor(amount / 10);
+    const grams = coins * 3.5;
+
+    document.getElementById("grams").textContent =
+        formatGrams(grams) + " g";
+
+    document.getElementById("coins").textContent =
+        coins.toLocaleString("es-CL") + " monedas";
+}
+
+calculate();
+</script>
+
+</body>
+</html>
