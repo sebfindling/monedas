@@ -54,7 +54,8 @@ label {
     font-size: .95rem;
 }
 
-input {
+input,
+select {
     width: 100%;
     padding: 16px;
     font-size: 1.1rem;
@@ -63,6 +64,11 @@ input {
     outline: none;
     margin-bottom: 20px;
     background: rgba(255,255,255,.12);
+    color: white;
+}
+
+select option {
+    background: #1e293b;
     color: white;
 }
 
@@ -112,20 +118,50 @@ button:hover {
     color: #cbd5e1;
     font-size: 1.05rem;
 }
+
+.net-weight {
+    margin-top: 8px;
+    color: #94a3b8;
+    font-size: .9rem;
+}
 </style>
 </head>
+
 <body>
 
 <div class="card">
     <h1>🪙 Peso de Monedas</h1>
-    <p class="subtitle">Cada moneda de $10 pesa <strong>3.5 g</strong>.</p>
 
-    <label>Monto ($)</label>
+    <p class="subtitle">
+        Cada moneda de $10 pesa <strong>3.5 g</strong>.
+    </p>
+
+    <label for="mode">Calcular usando</label>
+
+    <select id="mode" onchange="updateInput()">
+        <option value="amount">Monto ($)</option>
+        <option value="weight">Peso total (g)</option>
+    </select>
+
+    <label id="inputLabel" for="value">Monto ($)</label>
+
     <input
-        id="amount"
+        id="value"
         type="number"
         min="0"
+        step="10"
         placeholder="Ej: 1000"
+        oninput="calculate()"
+    >
+
+    <label for="plateWeight">Peso del plato (g)</label>
+
+    <input
+        id="plateWeight"
+        type="number"
+        min="0"
+        step="0.1"
+        placeholder="Ej: 150"
         oninput="calculate()"
     >
 
@@ -134,7 +170,9 @@ button:hover {
     </button>
 
     <div class="result">
-        <div class="money">Resultado</div>
+        <div class="money" id="resultAmount">
+            $0
+        </div>
 
         <div class="weight" id="grams">
             0 g
@@ -143,25 +181,94 @@ button:hover {
         <div class="coins" id="coins">
             0 monedas
         </div>
+
+        <div class="net-weight" id="netWeight">
+            Monedas: 0 g
+        </div>
     </div>
 </div>
 
 <script>
-function formatGrams(g){
-    return Number.isInteger(g) ? g.toString() : g.toFixed(1);
+const COIN_VALUE = 10;
+const COIN_WEIGHT = 3.5;
+
+function formatGrams(g) {
+    return Number.isInteger(g)
+        ? g.toString()
+        : g.toFixed(1);
 }
 
-function calculate(){
-    const amount = parseInt(document.getElementById("amount").value) || 0;
+function updateInput() {
+    const mode = document.getElementById("mode").value;
+    const label = document.getElementById("inputLabel");
+    const input = document.getElementById("value");
 
-    const coins = Math.floor(amount / 10);
-    const grams = coins * 3.5;
+    if (mode === "weight") {
+        label.textContent = "Peso total (g)";
+        input.placeholder = "Ej: 850";
+        input.step = "0.1";
+    } else {
+        label.textContent = "Monto ($)";
+        input.placeholder = "Ej: 1000";
+        input.step = "10";
+    }
+
+    input.value = "";
+    calculate();
+}
+
+function calculate() {
+    const mode = document.getElementById("mode").value;
+
+    const value =
+        parseFloat(document.getElementById("value").value) || 0;
+
+    const plateWeight =
+        parseFloat(document.getElementById("plateWeight").value) || 0;
+
+    let coins;
+    let coinWeight;
+    let totalWeight;
+
+    if (mode === "weight") {
+        // El peso ingresado incluye el plato.
+        // Se descuenta para obtener el peso de las monedas.
+        const netWeight = Math.max(0, value - plateWeight);
+
+        // Solo se consideran monedas completas.
+        coins = Math.floor(netWeight / COIN_WEIGHT);
+
+        coinWeight = coins * COIN_WEIGHT;
+
+        // Peso real que debería marcar la balanza:
+        // plato + monedas completas.
+        totalWeight = coinWeight + plateWeight;
+
+    } else {
+        // El monto determina la cantidad de monedas.
+        coins = Math.floor(value / COIN_VALUE);
+
+        // Peso de las monedas.
+        coinWeight = coins * COIN_WEIGHT;
+
+        // Peso total en la balanza:
+        // monedas + plato.
+        totalWeight = coinWeight + plateWeight;
+    }
+
+    const amount = coins * COIN_VALUE;
+
+    document.getElementById("resultAmount").textContent =
+        "$" + amount.toLocaleString("es-CL");
 
     document.getElementById("grams").textContent =
-        formatGrams(grams) + " g";
+        formatGrams(totalWeight) + " g";
 
     document.getElementById("coins").textContent =
         coins.toLocaleString("es-CL") + " monedas";
+
+    document.getElementById("netWeight").textContent =
+        "Monedas: " + formatGrams(coinWeight) + " g";
 }
 
 calculate();
